@@ -1,6 +1,6 @@
 # KaRe-Arte — public website (apps/web)
 
-Next.js (App Router, static export). BG at `/`, EN at `/en/`. Day/night theme (auto by Sofia time + toggle).
+Next.js (App Router, static export). BG at `/`, EN at `/en/`. Night theme by default, with a manual day/night toggle.
 
 ```bash
 npm install
