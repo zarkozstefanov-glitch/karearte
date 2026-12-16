@@ -5,6 +5,7 @@ import { Header } from "./client/Header";
 import { Reveal } from "./client/Reveal";
 import { Footer, MobileBar } from "./Chrome";
 import { ui } from "@/lib/i18n";
+import { Snow } from "./xmas/Snow";
 
 const businessLd = (lang: Lang) => ({
   "@context": "https://schema.org",
@@ -14,7 +15,7 @@ const businessLd = (lang: Lang) => ({
   alternateName: ["КаРе-АртЕ", "Каре Арте", "Kare Arte"],
   description: site.tagline[lang],
   url: lang === "en" ? `${site.url}/en/` : `${site.url}/`,
-  image: [`${site.url}/og.jpg?v=20261126`],
+  image: [`${site.url}/og.jpg?v=20261216`],
   telephone: site.phone,
   priceRange: "€€",
   servesCuisine: ["Coffee", "Cocktails"],
@@ -45,6 +46,7 @@ export function Shell({ lang, children }: { lang: Lang; children: React.ReactNod
       <Footer lang={lang} />
       <MobileBar lang={lang} />
       <Reveal />
+      <Snow />
     </>
   );
 }

@@ -8,6 +8,7 @@ import { swapTheme } from "./themeSwap";
 import { LogoOrb } from "../Logo";
 import { site } from "@/content/site";
 import { Instagram, Phone } from "../Icons";
+import { XmasLights } from "../xmas/Lights";
 
 export function Header({ lang }: { lang: Lang }) {
   const [open, setOpen] = useState(false);
@@ -95,6 +96,7 @@ export function Header({ lang }: { lang: Lang }) {
           </button>
         </div>
       </div>
+      <XmasLights />
       <div id="mobile-menu" className="mobile-menu" hidden={!open}>
         <nav className="mm-links">
           {nav.map((n, i) => (

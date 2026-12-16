@@ -4824,3 +4824,41 @@ html { --f-hand: var(--f-display); }
 .hero-note, .dn-hint, .menu-note { font-size: 1.12rem; }
 .f-tag { font-size: 1.2rem; }
 .hl-body h3 { font-size: 1.35rem; }
+
+/* ---------- v25: Christmas ---------- */
+.xl { position: absolute; left: 0; right: 0; top: 100%; height: 0; pointer-events: none; z-index: 1; animation: xmIn 1.2s ease 0.4s both; }
+.xl-svg { position: absolute; left: 0; top: -6px; overflow: visible; }
+.xl-wire { fill: none; stroke: #23402c; stroke-width: 2; }
+[data-theme="night"] .xl-wire { stroke: #4c6b55; }
+.xl-halo { opacity: 0.32; animation: xlHalo 2.4s ease-in-out var(--d) infinite alternate; }
+.xl-glass { animation: xlBulb 2.4s ease-in-out var(--d) infinite alternate; }
+@keyframes xlHalo { from { opacity: 0.08; } to { opacity: 0.5; } }
+@keyframes xlBulb { from { opacity: 0.55; } to { opacity: 1; } }
+.xl-hang { position: absolute; top: 10px; transform-origin: 50% 0; translate: -50% 0; animation: xlSway var(--sw) ease-in-out infinite alternate; display: flex; flex-direction: column; align-items: center; }
+.xl-string { display: block; width: 1.5px; height: var(--len); background: linear-gradient(#c9a227, #8a6d1a); }
+.xl-hang svg { display: block; margin-top: -2px; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.25)); }
+@keyframes xlSway { from { rotate: -5deg; } to { rotate: 5deg; } }
+@keyframes xmIn { from { opacity: 0; } to { opacity: 1; } }
+html.hdr-away .xl { opacity: 0; transition: opacity 0.3s; }
+
+.xm-snow { position: fixed; inset: 0; z-index: 45; pointer-events: none; }
+
+.xm-stars { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.xm-stars i { position: absolute; background: #ffe48a; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); animation: xmTwinkle 2.6s ease-in-out var(--d) infinite; }
+[data-theme="day"] .xm-stars i { background: #f0a92a; }
+@keyframes xmTwinkle { 0%, 100% { opacity: 0.25; transform: scale(0.6) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(25deg); } }
+
+.hero-art { position: relative; }
+.xm-tree { position: absolute; z-index: 3; width: 190px; left: -150px; bottom: -14px; pointer-events: none; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.35)); animation: xmIn 1s ease 0.6s both; }
+.xt-light { animation: xlBulb 1.6s ease-in-out var(--d) infinite alternate; }
+.xt-star { transform-origin: 100px 26px; animation: xtStar 3s ease-in-out infinite alternate; }
+@keyframes xtStar { from { transform: scale(0.94); } to { transform: scale(1.08) rotate(8deg); } }
+@media (max-width: 900px) { .xm-tree { width: 120px; left: auto; right: -14px; bottom: -10px; } }
+@media (max-width: 700px) { .xl-hang { top: 8px; } .xm-tree { width: 96px; } }
+@media (prefers-reduced-motion: reduce) { .xl *, .xl-hang, .xm-stars i, .xt-light, .xt-star { animation: none !important; } }
+@media (max-width: 700px) {
+  .xl { left: 18px; right: 18px; top: calc(100% - 4px); }
+  .xl-halo { animation-name: xlHaloS; }
+  @keyframes xlHaloS { from { opacity: 0.04; } to { opacity: 0.22; } }
+  .hero { padding-top: calc(var(--header-h) + 34px); }
+}

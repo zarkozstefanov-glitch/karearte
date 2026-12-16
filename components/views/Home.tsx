@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { XmasStars, XmasTree } from "../xmas/Tree";
 import { site } from "@/content/site";
 import { upcoming } from "@/content/events";
 import { reviews, praised, reviewText } from "@/content/reviews";
@@ -72,6 +73,7 @@ export function Home({ lang }: { lang: Lang }) {
           <Img id="interior-wide" lang={lang} priority sizes="100vw" className="hero-bg-night" alt="" />
           <Img id="garden-day" lang={lang} sizes="100vw" className="hero-bg-day" alt="" />
         </div>
+        <XmasStars />
         <div className="container hero-grid">
           <div className="hero-copy">
             <a href="#reviews" className="hero-rating" data-reveal="up">
@@ -104,6 +106,7 @@ export function Home({ lang }: { lang: Lang }) {
             </div>
           </div>
           <div className="hero-art" data-reveal="right">
+            <XmasTree />
             <HeroVideo label={bg ? "Видео от заведението" : "Video from the venue"} />
             <span className="hero-note">{bg ? "без табела отвън — нарочно" : "no sign outside — on purpose"}</span>
           </div>
