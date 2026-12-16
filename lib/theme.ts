@@ -1,16 +1,17 @@
 export type Theme = "day" | "night";
 
-/** Day theme between these hours, Sofia time (Europe/Sofia, DST included); night otherwise. Fully automatic. */
-export const DAY_FROM = 7;
-export const DAY_TO = 18;
+/** Day from sunrise to sunset in Sofia (computed for the date, NOAA approximation): in winter night
+ *  falls around 17:00, in summer after 20:00. Independent of the visitor's own timezone. */
+const SUN_JS = `var y=new Date(Date.UTC(n.getUTCFullYear(),0,1)),d=Math.floor((n-y)/864e5),g=2*Math.PI/365*d,r=Math.PI/180,la=42.6977*r,lo=23.3219,dc=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g),eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g)),ha=Math.acos(Math.cos(90.833*r)/(Math.cos(la)*Math.cos(dc))-Math.tan(la)*Math.tan(dc))/r,m=n.getUTCHours()*60+n.getUTCMinutes();return m>=720-4*(lo+ha)-eq&&m<720-4*(lo-ha)-eq?'day':'night'`;
 
-/** Runs inline in <head> before paint: day/night by the time in Sofia. */
-export const themeInitScript = `(function(){var d=document.documentElement,t;try{var h=+new Intl.DateTimeFormat('en-GB',{hour:'numeric',hourCycle:'h23',timeZone:'Europe/Sofia'}).format(new Date());t=(h>=${DAY_FROM}&&h<${DAY_TO})?'day':'night'}catch(e){t='night'}d.dataset.theme=t;try{var p=location.pathname,home=p==='/'||p==='/en'||p==='/en/';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=home?(t==='day'?'#F5EACE':'#202338'):(t==='day'?'#FFF3D1':'#0E1430')}catch(e){}})();`;
+/** Runs inline in <head> before paint: day/night by the sun in Sofia. */
+export const themeInitScript = `(function(){var d=document.documentElement,t;try{t=(function(n){${SUN_JS}})(new Date())}catch(e){t='night'}d.dataset.theme=t;try{var p=location.pathname,home=p==='/'||p==='/en'||p==='/en/';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=home?(t==='day'?'#F5EACE':'#202338'):(t==='day'?'#FFF3D1':'#0E1430')}catch(e){}})();`;
 
-/** The theme the clock says right now in Sofia. */
+const sun = new Function("n", SUN_JS) as (n: Date) => Theme;
+
+/** The theme the sun says right now in Sofia. */
 export function sofiaTheme(now = new Date()): Theme {
-  const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Sofia" }).format(now));
-  return h >= DAY_FROM && h < DAY_TO ? "day" : "night";
+  return sun(now);
 }
 
 export function setTheme(t: Theme, _remember = false) {
