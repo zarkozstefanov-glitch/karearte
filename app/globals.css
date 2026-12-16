@@ -4814,3 +4814,13 @@ html { font-feature-settings: "locl" 0; }
 h1, h2, h3, .display { font-variation-settings: "opsz" 260, "wdth" 94; letter-spacing: 0; }
 h1 { font-weight: 500; }
 .orb-mark.logo-img { height: 74%; }
+
+/* no handwriting font any more: the former handwritten accents are set in the poster serif, italic */
+html { --f-hand: var(--f-display); }
+.kicker, .h1-hand, .hero-note, .dn-hint, .f-tag, .menu-note, .hl-body h3, .pl-name,
+.fp-neon, .fp-zlabel, .fp-pill text, .cm-label { font-style: italic; font-weight: 500; font-variation-settings: "opsz" 120; }
+.kicker { font-size: 1.3rem; }
+.h1-hand { font-size: 0.5em; }
+.hero-note, .dn-hint, .menu-note { font-size: 1.12rem; }
+.f-tag { font-size: 1.2rem; }
+.hl-body h3 { font-size: 1.35rem; }

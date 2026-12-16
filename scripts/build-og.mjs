@@ -16,7 +16,7 @@ const img = (name) => `data:image/webp;base64,${readFileSync(join(root, "public"
 const PHOTOS = {
   night: img("night-mural-guests-480.webp"),
   cocktail: img("blue-cocktail-480.webp"),
-  orange: img("orange-room-sofas-960.webp"),
+  orange: img("orange-sofa-960.webp"),
 };
 
 const T = {
@@ -38,14 +38,16 @@ const T = {
   },
 };
 
+const LOGO = `data:image/svg+xml;base64,${readFileSync(join(root, "public", "logo.svg")).toString("base64")}`;
+
 const PIN = `<svg width="16" height="20" viewBox="0 0 18 22"><path d="M9 1a8 8 0 0 0-8 8c0 6 8 12 8 12s8-6 8-12a8 8 0 0 0-8-8z" fill="#f08a24"/><circle cx="9" cy="9" r="3" fill="#0e1430"/></svg>`;
 const CLOCK = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffd36e" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.5 2"/></svg>`;
 
 const html = (t) => `<!doctype html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,500;1,600&family=Caveat:wght@700&family=Manrope:wght@600;700;800&family=Permanent+Marker&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wdth,wght@0,5..1200,87.5..112.5,300..900;1,5..1200,87.5..112.5,300..900&family=Montserrat:wght@500;600;700;800&display=block" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{width:1200px;height:630px;overflow:hidden;background:#0e1430;font-family:Manrope,sans-serif;position:relative;color:#fff8ea}
+body{width:1200px;height:630px;overflow:hidden;background:#0e1430;font-family:Montserrat,sans-serif;font-feature-settings:'locl' 0;position:relative;color:#fff8ea}
 .bg{position:absolute;inset:0;background:
   radial-gradient(45% 60% at 80% 42%,rgba(240,138,36,.24),transparent 70%),
   radial-gradient(70% 95% at 8% 10%,#2a4596 0,#17214d 52%,#0d1330 100%)}
@@ -57,17 +59,15 @@ body{width:1200px;height:630px;overflow:hidden;background:#0e1430;font-family:Ma
 .orb{flex:none;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;
   background:radial-gradient(circle at 38% 35%,#fff,#e3ebff 55%,#9fb3e6);
   box-shadow:0 0 0 9px rgba(201,216,255,.08),0 0 40px rgba(150,180,255,.6)}
-.mark{display:flex;flex-direction:column;align-items:center;color:#1d1b2e;line-height:1}
-.mark b{font-family:'Playfair Display';font-style:italic;font-weight:500;font-size:16px;border:1.5px solid #1d1b2e;background:#fff;padding:0 6px 2px}
-.mark span{font-family:'Permanent Marker';font-size:22px;transform:rotate(-3deg);margin-top:1px}
-.brand b{display:block;font-family:'Playfair Display';font-weight:700;font-size:32px;line-height:1.05;letter-spacing:.2px}
+.mark{display:block;height:68px;width:auto}
+.brand b{display:block;font-family:Playfair;font-weight:700;font-size:32px;line-height:1.05;letter-spacing:.2px}
 .brand span{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:17px;font-weight:700;color:#c9cff0;white-space:nowrap}
 
-.kick{margin-top:40px;font-family:Caveat;font-size:50px;color:#ffd36e;line-height:1;transform:rotate(-4deg);transform-origin:left bottom}
-h1{margin-top:2px;white-space:nowrap;font-family:"Playfair Display";font-weight:800;font-size:84px;line-height:1;letter-spacing:-1.5px;display:inline-block;position:relative;z-index:0}
+.kick{margin-top:40px;font-family:Playfair;font-style:italic;font-weight:500;font-variation-settings:'opsz' 120;font-size:40px;color:#ffd36e;line-height:1;transform:rotate(-4deg);transform-origin:left bottom}
+h1{margin-top:2px;white-space:nowrap;font-family:Playfair;font-weight:500;font-variation-settings:'opsz' 260,'wdth' 94;font-size:84px;line-height:1;letter-spacing:-1.5px;display:inline-block;position:relative;z-index:0}
 h1::after{content:"";position:absolute;z-index:-1;left:-10px;right:-8px;bottom:10px;height:28px;
   background:linear-gradient(90deg,#e5482b,#f08a24 55%,#ecb330);opacity:.92;transform:skew(-8deg) rotate(-1deg);border-radius:3px}
-h2{margin-top:8px;font-family:'Playfair Display';font-style:italic;font-weight:500;font-size:44px;line-height:1.1;color:#f4eee2}
+h2{margin-top:8px;font-family:Playfair;font-style:italic;font-weight:500;font-size:44px;line-height:1.1;color:#f4eee2}
 .line{margin-top:22px;display:flex;gap:12px;align-items:center;font-size:20px;font-weight:700;color:#c9cff0;white-space:nowrap}
 .line s{text-decoration:none;width:5px;height:5px;border-radius:50%;background:#f08a24}
 .meta{margin-top:28px;display:flex;align-items:center;gap:18px;white-space:nowrap}
@@ -81,7 +81,7 @@ h2{margin-top:8px;font-family:'Playfair Display';font-style:italic;font-weight:5
 .pol img{display:block;object-fit:cover}
 .tape{position:absolute;top:-14px;left:50%;width:92px;height:28px;margin-left:-46px;background:rgba(255,236,170,.8);transform:rotate(-4deg);
   clip-path:polygon(3% 0,97% 4%,100% 50%,96% 100%,2% 96%,0 50%)}
-.pol figcaption{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-family:Caveat;font-size:25px;line-height:1;color:#1e1b2e;white-space:nowrap}
+.pol figcaption{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-family:Playfair;font-style:italic;font-weight:500;font-size:20px;line-height:1;color:#1e1b2e;white-space:nowrap}
 .p1{left:704px;top:30px;transform:rotate(-5deg)}.p1 img{width:236px;height:232px;object-position:50% 45%}
 .p2{left:948px;top:44px;transform:rotate(4.5deg)}.p2 img{width:196px;height:236px;object-position:50% 45%}
 .p3{left:722px;top:356px;transform:rotate(-1.8deg)}.p3 img{width:410px;height:128px;object-position:50% 55%}
@@ -89,7 +89,7 @@ h2{margin-top:8px;font-family:'Playfair Display';font-style:italic;font-weight:5
 .band{position:absolute;left:-30px;right:-30px;bottom:6px;height:58px;transform:rotate(-1.6deg);
   background:linear-gradient(90deg,#e5482b,#f08a24 50%,#ecb330);display:flex;align-items:center;gap:22px;padding-left:46px;white-space:nowrap;
   box-shadow:0 -10px 30px -16px rgba(0,0,0,.6)}
-.band span{font-family:'Playfair Display';font-style:italic;font-weight:600;font-size:27px;color:#2a1608}
+.band span{font-family:Playfair;font-style:italic;font-weight:600;font-size:27px;color:#2a1608}
 .band i{font-style:normal;color:#fff3d6;font-size:18px}
 </style></head><body>
 <div class="bg"></div><div class="grain"></div>
@@ -99,7 +99,7 @@ h2{margin-top:8px;font-family:'Playfair Display';font-style:italic;font-weight:5
 <figure class="pol p3"><span class="tape"></span><img src="${PHOTOS.orange}"><figcaption>${t.caps[2]}</figcaption></figure>
 <div class="copy">
   <div class="top">
-    <div class="orb"><div class="mark"><b>kare</b><span>ARTE</span></div></div>
+    <div class="orb"><img class="mark" src="${LOGO}"></div>
     <div class="brand"><b>${t.brand}</b><span>${PIN}${t.addr}</span></div>
   </div>
   <div class="kick">${t.kick}</div>
