@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { nav, to, ui, href, type Lang } from "@/lib/i18n";
-import { syncBarColor } from "@/lib/theme";
+import { syncBarColor, sofiaTheme, currentTheme } from "@/lib/theme";
+import { swapTheme } from "./themeSwap";
 import { LogoOrb } from "../Logo";
-import { ThemeToggle } from "./ThemeToggle";
 import { site } from "@/content/site";
 import { Instagram, Phone } from "../Icons";
 
@@ -33,6 +33,21 @@ export function Header({ lang }: { lang: Lang }) {
     return () => window.removeEventListener("scroll", on);
   }, [path]);
   useEffect(() => setOpen(false), [path]);
+  // day/night is automatic: it follows the clock in Sofia (07:00–18:00 = day) and switches live
+  useEffect(() => {
+    const check = () => {
+      if (document.hidden) return;
+      const t = sofiaTheme();
+      if (t !== currentTheme()) swapTheme(t, false);
+    };
+    check();
+    const id = window.setInterval(check, 60_000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, []);
   useEffect(() => {
     document.documentElement.classList.toggle("hdr-away", away && !open);
   }, [away, open]);
@@ -61,7 +76,6 @@ export function Header({ lang }: { lang: Lang }) {
           ))}
         </nav>
         <div className="header-actions">
-          <ThemeToggle lang={lang} />
           <Link href={href(otherLang, bare)} className="lang-switch" hrefLang={otherLang} lang={otherLang} scroll={false}>
             {ui.langSwitch[lang]}
           </Link>

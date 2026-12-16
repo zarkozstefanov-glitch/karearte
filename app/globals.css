@@ -4791,3 +4791,26 @@ main > section.sec:first-child:not(.hero):not(.menu-page):not(.res-page) { paddi
   .menu-sec .menu-items li:last-child { border-bottom: 1px solid var(--line); padding-bottom: 15px; }
 }
 @media (min-width: 701px) { .menu-cats { top: calc(var(--header-h) + 40px) !important; } .menu-sec { scroll-margin-top: calc(var(--header-h) + 150px); } }
+
+/* ---------- v24: the real logo (traced brand file) ---------- */
+.logo-img {
+  display: inline-block;
+  aspect-ratio: 1169 / 1569;
+  height: 64px;
+  background: currentColor;
+  -webkit-mask: url("/logo.svg") center / contain no-repeat;
+  mask: url("/logo.svg") center / contain no-repeat;
+}
+.logo.logo-img { color: var(--ink); }
+.logo-lg.logo-img { height: 104px; }
+.orb-mark.logo-img { height: 62%; width: auto; color: #1d1b2e; }
+#preloader .pl-ink.pl-box { stroke-width: 1.3; stroke-linecap: square; stroke-linejoin: miter; }
+.pl-logo-art { fill: #1e1b2e; }
+
+/* ---------- v24: poster typography ---------- */
+/* standard Cyrillic letterforms (not the Bulgarian cursive-style д/т/и in upright text), like on the posters */
+html { font-feature-settings: "locl" 0; }
+/* headings: the high-contrast "poster" cut of Playfair (large optical size = hairline serifs) */
+h1, h2, h3, .display { font-variation-settings: "opsz" 260, "wdth" 94; letter-spacing: 0; }
+h1 { font-weight: 500; }
+.orb-mark.logo-img { height: 74%; }

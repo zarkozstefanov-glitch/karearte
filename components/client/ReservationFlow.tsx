@@ -1,14 +1,11 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { type Avail } from "./FloorPlan";
-import { CafeMap } from "./CafeMap";
 import {
   MAX_ONLINE_GUESTS,
   bookableDays,
   cancelReservation,
   createReservation,
-  getAvailability,
   getSlots,
   icsFor,
   myReservations,
@@ -18,15 +15,14 @@ import {
   type Reservation,
   type Slot,
 } from "@/lib/reservations";
-import { zoneOf, zones, type Table } from "@/content/floorplan";
 import { site } from "@/content/site";
 import { to, type Lang } from "@/lib/i18n";
-import { ArrowLeft, Arrow, Calendar, Clock, Pin } from "../Icons";
+import { ArrowLeft, Arrow, Calendar, Clock } from "../Icons";
 
 const T = {
   bg: {
-    steps: ["Колко души?", "Кой ден?", "Колко часа?", "Коя маса?", "Твоите данни", "Готово"],
-    chips: ["гости", "ден", "час", "маса"],
+    steps: ["Колко души?", "Кой ден?", "Колко часа?", "Твоите данни", "Готово"],
+    chips: ["гости", "ден", "час"],
     today: "Днес",
     tomorrow: "Утре",
     any: "Без значение",
@@ -76,8 +72,8 @@ const T = {
     wd: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"],
   },
   en: {
-    steps: ["How many?", "Which day?", "What time?", "Which table?", "Your details", "Done"],
-    chips: ["guests", "day", "time", "table"],
+    steps: ["How many?", "Which day?", "What time?", "Your details", "Done"],
+    chips: ["guests", "day", "time"],
     today: "Today",
     tomorrow: "Tomorrow",
     any: "No preference",
@@ -139,15 +135,11 @@ export function ReservationFlow({ lang }: { lang: Lang }) {
   const [month, setMonth] = useState<Date | null>(null);
   const [time, setTime] = useState("");
   const [slots, setSlots] = useState<Slot[] | null>(null);
-  const [status, setStatus] = useState<Record<string, Avail> | null>(null);
-  const [tableId, setTableId] = useState<string | null>(null);
-  const [zone, setZone] = useState<string | null>(null);
+  const tableId: string | null = null;
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(false);
   const [done, setDone] = useState<Reservation | null>(null);
   const [mine, setMine] = useState<Reservation[]>([]);
-  const [wantTable, setWantTable] = useState<string | null>(null);
-  const [focus, setFocus] = useState<Table | null>(null);
 
   useEffect(() => {
     if (!days[0]) return;
@@ -155,8 +147,6 @@ export function ReservationFlow({ lang }: { lang: Lang }) {
     const d0 = parseISODate(days[0]);
     setMonth(new Date(d0.getFullYear(), d0.getMonth(), 1));
     setMine(myReservations());
-    const tb = new URLSearchParams(window.location.search).get("table");
-    if (tb && tableById(tb)) setWantTable(tb);
   }, [days]);
 
   useEffect(() => {
@@ -168,18 +158,6 @@ export function ReservationFlow({ lang }: { lang: Lang }) {
     });
   }, [date, guests]);
 
-  useEffect(() => {
-    if (step !== 3 || !date || !time) return;
-    setStatus(null);
-    getAvailability(date, time, guests).then((st) => {
-      setStatus(st);
-      if (wantTable && st[wantTable]?.s === "free") setTableId(wantTable);
-      else if (tableId && st[tableId]?.s !== "free") setTableId(null);
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, date, time, guests]);
-
-  const table = tableById(tableId);
   const fmt = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(loc, o).format(parseISODate(d));
   const go = (n: number) => {
     setStep(n);
@@ -201,7 +179,7 @@ export function ReservationFlow({ lang }: { lang: Lang }) {
       time,
       guests,
       tableId,
-      zone: table ? table.zone : zone,
+      zone: null,
       name: d.name.trim(),
       phone: d.phone.trim(),
       email: d.email?.trim() || undefined,
@@ -214,7 +192,7 @@ export function ReservationFlow({ lang }: { lang: Lang }) {
     if (r.ok) {
       setDone(r.reservation);
       setMine(myReservations());
-      go(5);
+      go(4);
     } else setError(true);
   }
 
@@ -225,7 +203,6 @@ export function ReservationFlow({ lang }: { lang: Lang }) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const where = table ? `${zoneOf(table.zone).short[lang]} · ${table.name[lang]}` : zone ? zoneOf(zone as never).short[lang] : t.anyTable;
   const SummaryLine = ({ edit }: { edit?: boolean }) => (
     <div className="res-line">
       <span>
@@ -236,9 +213,6 @@ export function ReservationFlow({ lang }: { lang: Lang }) {
       </span>
       <span>
         <b>{guests}</b> {lang === "bg" ? (guests === 1 ? "гост" : "гости") : guests === 1 ? "guest" : "guests"}
-      </span>
-      <span>
-        <Pin /> {where}
       </span>
       {edit && (
         <button type="button" className="res-edit" onClick={() => go(0)}>
@@ -268,13 +242,12 @@ export function ReservationFlow({ lang }: { lang: Lang }) {
   }, [slots]);
 
   const guestsWord = (n: number) => (lang === "bg" ? (n === 1 ? "гост" : "гости") : n === 1 ? "guest" : "guests");
-  const pickedLabel = table ? table.name[lang].split(" · ")[0] : t.any;
-  const chipVals = [`${guests} ${guestsWord(guests)}`, date ? fmt(date, { weekday: "short", day: "numeric", month: "short" }) : "—", time || "—", pickedLabel];
+  const chipVals = [`${guests} ${guestsWord(guests)}`, date ? fmt(date, { weekday: "short", day: "numeric", month: "short" }) : "—", time || "—"];
   const quickDays = days.slice(0, 2);
 
   return (
     <div className="res-flow res-wiz" id="res-top" data-step={step}>
-      {step < 5 && (
+      {step < 4 && (
         <nav className="wz-bar" aria-label={lang === "bg" ? "Твоят избор" : "Your choices"}>
           {chipVals.map((v, i) => (
             <button key={i} type="button" className={`wz-chip ${i === step ? "is-cur" : ""} ${i < step ? "is-done" : ""}`} disabled={i > step} onClick={() => go(i)}>
@@ -282,11 +255,11 @@ export function ReservationFlow({ lang }: { lang: Lang }) {
               <b>{i <= step || i < 3 ? v : "—"}</b>
             </button>
           ))}
-          <span className="wz-progress" style={{ "--p": `${(step / 4) * 100}%` } as React.CSSProperties} />
+          <span className="wz-progress" style={{ "--p": `${(step / 3) * 100}%` } as React.CSSProperties} />
         </nav>
       )}
 
-      {step < 5 && (
+      {step < 4 && (
         <div className="wz-head">
           {step > 0 && (
             <button type="button" className="wz-back" onClick={() => go(step - 1)} aria-label={t.back}>
@@ -295,7 +268,7 @@ export function ReservationFlow({ lang }: { lang: Lang }) {
           )}
           <h2>{t.steps[step]}</h2>
           <span className="wz-count">
-            {step + 1}/5
+            {step + 1}/4
           </span>
         </div>
       )}
@@ -394,63 +367,6 @@ export function ReservationFlow({ lang }: { lang: Lang }) {
       )}
 
       {step === 3 && (
-        <section className="wz-step wz-table">
-          {!status ? (
-            <p className="res-loading">{t.loading}</p>
-          ) : (
-            <>
-              <CafeMap
-                lang={lang}
-                status={status}
-                picked={tableId}
-                onSelect={(tb: Table) => {
-                  setFocus(tb);
-                  if (status[tb.id]?.s === "free") {
-                    setTableId(tb.id);
-                    window.setTimeout(() => go(4), 450);
-                  }
-                }}
-              />
-              {focus && status[focus.id]?.s !== "free" ? (
-                <div className="fp-mini">
-                  <div>
-                    <b>{focus.name[lang].split(" · ")[0]}</b>
-                    <span>
-                      {focus.seats} {lang === "bg" ? "места" : "seats"} ·{" "}
-                      <i className={`fp-mini-s s-${status[focus.id]?.s ?? "walkin"}`}>
-                        {status[focus.id]?.s === "taken"
-                          ? (lang === "bg" ? `заета до ${status[focus.id]?.until}` : `taken until ${status[focus.id]?.until}`)
-                          : status[focus.id]?.s === "small"
-                            ? (lang === "bg" ? `до ${focus.seats} души` : `up to ${focus.seats}`)
-                            : lang === "bg" ? "без резервация" : "walk-in only"}
-                      </i>
-                    </span>
-                  </div>
-                  {status[focus.id]?.s === "taken" && status[focus.id]?.until && status[focus.id]?.until !== "00:00" && (
-                    <button type="button" className="btn btn-sm btn-line" onClick={() => { setWantTable(focus.id); setTime(status[focus.id]!.until!); }}>
-                      {lang === "bg" ? `Смени на ${status[focus.id]?.until}` : `Switch to ${status[focus.id]?.until}`}
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <p className="fp-mini-hint">{lang === "bg" ? "Натисни зелена маса — или „Без значение“" : "Tap a green table — or “No preference”"}</p>
-              )}
-            </>
-          )}
-          <div className="wz-actions">
-            <button type="button" className="btn btn-line" onClick={() => { setTableId(null); go(4); }}>
-              {t.any}
-            </button>
-            {tableId && (
-              <button type="button" className="btn btn-accent" onClick={() => go(4)}>
-                {t.toDetails} <Arrow />
-              </button>
-            )}
-          </div>
-        </section>
-      )}
-
-      {step === 4 && (
         <section className="wz-step wz-details">
           <form onSubmit={submit} className="booking">
             <div className="f-grid">
@@ -490,7 +406,7 @@ export function ReservationFlow({ lang }: { lang: Lang }) {
         </section>
       )}
 
-      {step === 5 && done && (
+      {step === 4 && done && (
         <section className="wz-step res-done" role="status">
           <div className="done-mark" aria-hidden="true">
             <svg viewBox="0 0 52 52">
@@ -510,7 +426,7 @@ export function ReservationFlow({ lang }: { lang: Lang }) {
             <button type="button" className="btn btn-line" onClick={() => downloadIcs(done)}>
               <Calendar /> {t.ics}
             </button>
-            <button type="button" className="btn btn-accent" onClick={() => { setDone(null); setTableId(null); go(0); }}>
+            <button type="button" className="btn btn-accent" onClick={() => { setDone(null); go(0); }}>
               {t.newRes}
             </button>
           </div>

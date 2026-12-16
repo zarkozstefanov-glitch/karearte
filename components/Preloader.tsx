@@ -1,3 +1,5 @@
+import { LOGO_D, LOGO_TRANSFORM, LOGO_VB } from "./logoShape";
+
 /** Preloader (~6 s, once per session): a real paintbrush paints the canvas — the paint appears
  *  exactly under the bristles. Blue wash → orange swoosh → yellow swirl → the wine glass drawn
  *  bottom-up (base, stem, bowl) → the brush signs "KaRe-Arte" → draws a wine bottle → the bottle
@@ -42,10 +44,10 @@ P('#pl-swirl',460,'#f0a92a');     J('92px,82px','150px,232px',300);
 R('#pl-gc-foot','width',64,t,ms(300),1); P('#pl-base',300,'#4a5a70');      J('210px,232px','180px,229px',130);
 R('#pl-gc-stem','height',60,t,ms(280),1); P('#pl-stem',280,'#4a5a70');
 R('#pl-gc-bowl','height',106,t,ms(800),.5); P('#pl-bowl-line',800,'#4a5a70');
-J('180px,174px','132px,262px',300);
-P('#pl-box',700,'#1e1b2e');       J('132px,262px','140px,286px',180);
-W('#pl-g1','#pl-c1',96,540,'#1e1b2e'); J('220px,286px','116px,334px',220);
-W('#pl-g2','#pl-c2',140,760,'#1e1b2e'); J('246px,334px','268px,76px',340);
+J('180px,174px','156px,254px',300);
+P('#pl-box',700,'#1e1b2e');       J('156px,254px','160px,284px',180);
+W('#pl-g1','#pl-c1',54,540,'#1e1b2e'); J('207px,282px','140px,340px',220);
+W('#pl-g2','#pl-c2',82,760,'#1e1b2e'); J('222px,338px','268px,76px',340);
 P('#pl-bottle-line',700,'#1e1b2e');
 q('#pl-bottle-fill').animate([{opacity:0},{opacity:1}],{duration:ms(380),delay:t,fill:F,easing:'ease-out'});
 brush.animate([{opacity:1,transform:'translate(268px,76px)'},{opacity:0,transform:'translate(450px,30px) rotate(30deg)'}],{duration:ms(560),delay:t+ms(40),fill:F,easing:'cubic-bezier(.5,0,.75,0)'});
@@ -222,25 +224,24 @@ export function Preloader() {
             </g>
 
             <defs>
-              <clipPath id="pl-k1"><rect id="pl-c1" x="132" y="258" width="0.5" height="46" /></clipPath>
-              <clipPath id="pl-k2"><rect id="pl-c2" x="110" y="300" width="0.5" height="56" /></clipPath>
+              <clipPath id="pl-k1"><rect id="pl-c1" x="155" y="250" width="0.5" height="62" /></clipPath>
+              <clipPath id="pl-k2"><rect id="pl-c2" x="140" y="312" width="0.5" height="50" /></clipPath>
+              <symbol id="pl-logo-art" viewBox={`0 0 ${LOGO_VB.w} ${LOGO_VB.h}`}>
+                <path transform={LOGO_TRANSFORM} d={LOGO_D} />
+              </symbol>
             </defs>
-            <g id="pl-logo" style={{ transformOrigin: "180px 300px" }}>
-              <path id="pl-box" d="M132 262H228V300H132Z" className="pl-ink" />
-              {/* the clip sits on a wrapping <g>: Safari ignores clip-path set directly on <text> */}
+            <g id="pl-logo" style={{ transformOrigin: "180px 306px" }}>
+              <path id="pl-box" d="M156.5 254.5H208V308.5H156.5Z" className="pl-ink pl-box" />
+              {/* the real logo, revealed under the brush; clips sit on wrapping <g>s (Safari-safe) */}
               <g clipPath="url(#pl-k1)">
-                <text x="180" y="290" textAnchor="middle" className="pl-kare">
-                  kare
-                </text>
+                <use href="#pl-logo-art" x="141.25" y="254" width="77.5" height="104" className="pl-logo-art" />
               </g>
               <g clipPath="url(#pl-k2)">
-                <text x="180" y="344" textAnchor="middle" className="pl-arte">
-                  ARTE
-                </text>
+                <use href="#pl-logo-art" x="141.25" y="254" width="77.5" height="104" className="pl-logo-art" />
               </g>
             </g>
-            <path id="pl-g1" d="M140 286L220 284" fill="none" stroke="none" />
-            <path id="pl-g2" d="M116 334C140 326 160 340 186 330S228 326 246 332" fill="none" stroke="none" />
+            <path id="pl-g1" d="M160 284L207 282" fill="none" stroke="none" />
+            <path id="pl-g2" d="M140 340C152 334 166 344 181 337S208 333 222 338" fill="none" stroke="none" />
 
             {/* the paintbrush (bristle tip at 0,0) */}
             <g id="pl-brush" style={{ opacity: 0 }}>

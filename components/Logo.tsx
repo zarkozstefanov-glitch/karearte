@@ -1,20 +1,6 @@
-/** Wordmark after the real logo: boxed lowercase “kare” over a brushed “ARTE”. */
+/** The real logo (boxed “kare” over a brushed “ARTE”), drawn in the current text colour via a CSS mask of /logo.svg. */
 export function Logo({ className, title = "KaRe-Arte" }: { className?: string; title?: string }) {
-  return (
-    <span className={`logo ${className ?? ""}`} role="img" aria-label={title}>
-      <span className="logo-kare">kare</span>
-      <span className="logo-arte">ARTE</span>
-    </span>
-  );
-}
-
-/** Round badge like the Instagram avatar: brushed red→yellow disc. */
-export function LogoDisc({ className }: { className?: string }) {
-  return (
-    <span className={`logo-disc ${className ?? ""}`} aria-hidden="true">
-      <Logo />
-    </span>
-  );
+  return <span className={`logo logo-img ${className ?? ""}`} role="img" aria-label={title} />;
 }
 
 /** Header emblem: the round "kare ARTE" badge as a glowing sun (day) or moon (night). */
@@ -102,10 +88,7 @@ export function LogoOrb() {
         <path d="M28.4 -14.4A1.8 1.8 0 0 1 30.4 -15.7" stroke="#8597cc" strokeWidth=".9" fill="none" opacity=".7" />
         <circle r="40" fill="url(#moon-shade)" />
       </svg>
-      <span className="orb-mark">
-        <span className="logo-kare">kare</span>
-        <span className="logo-arte">ARTE</span>
-      </span>
+      <span className="orb-mark logo-img" />
     </span>
   );
 }

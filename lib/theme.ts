@@ -1,17 +1,20 @@
 export type Theme = "day" | "night";
-export const THEME_KEY = "ka-theme";
 
-/** Runs inline in <head> before paint: restore this session's choice or use night. */
-export const themeInitScript = `(function(){var d=document.documentElement,t;try{t=sessionStorage.getItem('${THEME_KEY}')}catch(e){}if(t!=='day'&&t!=='night')t='night';d.dataset.theme=t;try{var p=location.pathname,home=p==='/'||p==='/en'||p==='/en/';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=home?(t==='day'?'#F5EACE':'#202338'):(t==='day'?'#FFF3D1':'#0E1430')}catch(e){}})();`;
+/** Day theme between these hours, Sofia time (Europe/Sofia, DST included); night otherwise. Fully automatic. */
+export const DAY_FROM = 7;
+export const DAY_TO = 18;
 
-/** Save an explicit theme choice for this browser session. */
-export function setTheme(t: Theme, remember = true) {
+/** Runs inline in <head> before paint: day/night by the time in Sofia. */
+export const themeInitScript = `(function(){var d=document.documentElement,t;try{var h=+new Intl.DateTimeFormat('en-GB',{hour:'numeric',hourCycle:'h23',timeZone:'Europe/Sofia'}).format(new Date());t=(h>=${DAY_FROM}&&h<${DAY_TO})?'day':'night'}catch(e){t='night'}d.dataset.theme=t;try{var p=location.pathname,home=p==='/'||p==='/en'||p==='/en/';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=home?(t==='day'?'#F5EACE':'#202338'):(t==='day'?'#FFF3D1':'#0E1430')}catch(e){}})();`;
+
+/** The theme the clock says right now in Sofia. */
+export function sofiaTheme(now = new Date()): Theme {
+  const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Sofia" }).format(now));
+  return h >= DAY_FROM && h < DAY_TO ? "day" : "night";
+}
+
+export function setTheme(t: Theme, _remember = false) {
   document.documentElement.dataset.theme = t;
-  if (remember) {
-    try {
-      sessionStorage.setItem(THEME_KEY, t);
-    } catch {}
-  }
   syncBarColor();
   window.dispatchEvent(new CustomEvent("ka-theme", { detail: t }));
 }
